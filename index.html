@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI-Driven Fair Network Routing — Dashboard</title>
+<meta name="description" content="Enterprise dashboard for AI-driven fair network routing with big data analytics, fairness monitoring and anomaly detection."/>
+<link rel="stylesheet" href="styles.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════ HEADER ═══════════════════════ -->
+<header class="app-header">
+  <div class="header-brand">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <div class="brand-name">AI Net Routing</div>
+      <div class="brand-sub">Big Data · Fairness</div>
+    </div>
+  </div>
+  <div class="header-status">
+    <div class="status-badge"><div class="status-dot online"></div>System Online</div>
+    <div class="status-sep"></div>
+    <div class="status-badge"><div class="status-dot online"></div>Traffic Load: <span id="hdr-load" style="color:var(--neon-blue);margin-left:3px">68%</span></div>
+    <div class="status-sep"></div>
+    <div class="status-badge"><div class="status-dot warning"></div>Active Flows: <span style="color:var(--neon-yellow);margin-left:3px">1,247</span></div>
+    <div class="status-sep"></div>
+    <div class="status-badge"><div class="status-dot critical"></div>Alerts: <span id="hdr-alerts" style="color:var(--neon-red);margin-left:3px">3 Critical</span></div>
+  </div>
+  <div class="header-spacer"></div>
+  <div class="header-actions">
+    <div class="header-time" id="hdr-clock">09:01:21</div>
+    <div class="status-sep"></div>
+    <button class="btn-icon" title="Refresh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+    </button>
+    <button class="btn-icon alert-badge" title="Alerts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="badge-count">3</span>
+    </button>
+    <div class="user-avatar">NK</div>
+  </div>
+</header>
+
+<!-- ═══════════════════════ APP SHELL ═══════════════════════ -->
+<div class="app-shell">
+
+  <!-- ────────── SIDEBAR ────────── -->
+  <nav class="sidebar">
+    <div class="nav-section-label">Navigation</div>
+    <div class="nav-item active" data-screen="dashboard">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span class="nav-label">Dashboard</span>
+    </div>
+    <div class="nav-item" data-screen="topology">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51L15.42 17.49M15.41 6.51L8.59 10.49"/></svg>
+      <span class="nav-label">Topology</span>
+    </div>
+    <div class="nav-item" data-screen="ai-routing">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27,6.96 12,12.01 20.73,6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      <span class="nav-label">AI Routing</span>
+      <span class="nav-badge info">RL</span>
+    </div>
+    <div class="nav-item" data-screen="fairness">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      <span class="nav-label">Fairness</span>
+    </div>
+    <div class="nav-section-label" style="margin-top:8px">Analytics</div>
+    <div class="nav-item" data-screen="bigdata">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      <span class="nav-label">Big Data</span>
+    </div>
+    <div class="nav-item" data-screen="alerts">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span class="nav-label">Alerts</span>
+      <span class="nav-badge">3</span>
+    </div>
+    <div class="nav-item" data-screen="model-perf">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span class="nav-label">Model Performance</span>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sys-health">
+        <div class="sys-health-label">System Health</div>
+        <div class="sys-health-bar"><div class="sys-health-fill"></div></div>
+      </div>
+      <div style="font-size:0.65rem;font-family:'JetBrains Mono',monospace;color:var(--neon-green)">87%</div>
+    </div>
+  </nav>
+
+  <!-- ────────── MAIN CONTENT ────────── -->
+  <main class="main-content">
+    <div class="custom-tooltip" id="tooltip"></div>
+
+    <!-- ══════════ SCREEN 1: DASHBOARD OVERVIEW ══════════ -->
+    <section class="screen active" id="screen-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard Overview</div>
+          <div class="page-subtitle">AI-Driven Fair Network Routing · Real-time Monitoring</div>
+        </div>
+        <div class="page-actions">
+          <span class="live-badge green"><div class="live-dot"></div>Live Feed</span>
+          <button class="btn btn-glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
+          <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 1 1 4.93 19.07M22 12h-2"/></svg>Auto-Refresh</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-cards mb-4">
+        <div class="glass-card kpi-card blue">
+          <div class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+          <div class="kpi-value blue" id="kpi-bw">24.7</div>
+          <div class="kpi-label">Total Bandwidth (Gbps)</div>
+          <div class="kpi-trend up">↑ +12.4% vs last hour</div>
+        </div>
+        <div class="glass-card kpi-card green">
+          <div class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+          <div class="kpi-value green" id="kpi-users">1,247</div>
+          <div class="kpi-label">Active Users</div>
+          <div class="kpi-trend up">↑ +87 new sessions</div>
+        </div>
+        <div class="glass-card kpi-card orange">
+          <div class="kpi-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="kpi-value orange" id="kpi-anomaly">7</div>
+          <div class="kpi-label">Detected Anomalies</div>
+          <div class="kpi-trend down">↑ +3 in last 15 min</div>
+        </div>
+        <div class="glass-card kpi-card purple">
+          <div class="kpi-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <div class="kpi-value purple" id="kpi-latency">18.3</div>
+          <div class="kpi-label">Avg Latency (ms)</div>
+          <div class="kpi-trend up">↓ -4.2ms optimized</div>
+        </div>
+      </div>
+
+      <!-- Row: Traffic Chart + Fairness Gauge + AI Summary -->
+      <div style="display:grid;grid-template-columns:1fr 220px;gap:16px;margin-bottom:16px">
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-title"><div class="card-title-dot"></div>Real-Time Traffic</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="pill info">1s interval</span>
+              <span class="live-badge green"><div class="live-dot"></div>Live</span>
+            </div>
+          </div>
+          <div class="chart-container" style="height:200px"><canvas id="chart-traffic"></canvas></div>
+        </div>
+        <div class="glass-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div class="card-title" style="margin-bottom:12px"><div class="card-title-dot green"></div>Jain's Fairness Index</div>
+          <div class="gauge-wrapper">
+            <canvas id="chart-gauge" width="160" height="120"></canvas>
+            <div class="gauge-value-display" id="gauge-value">0.923</div>
+            <div class="gauge-label">Fairness Score</div>
+            <div class="pill success" style="margin-top:4px">Excellent</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row: Network Diagram + AI Summary + Metrics -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 220px;gap:16px">
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-title"><div class="card-title-dot purple"></div>Network Topology (Mini)</div>
+            <span class="pill purple">Animated</span>
+          </div>
+          <canvas id="mini-network" height="160"></canvas>
+        </div>
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-title"><div class="card-title-dot"></div>AI Routing Summary</div>
+            <span class="pill info">RL-Active</span>
+          </div>
+          <div class="metric-row"><span class="metric-label">Algorithm</span><span class="metric-value blue">Deep Q-Network</span></div>
+          <div class="metric-row"><span class="metric-label">Active Paths</span><span class="metric-value green">342</span></div>
+          <div class="metric-row"><span class="metric-label">Rerouted (10m)</span><span class="metric-value purple">28</span></div>
+          <div class="metric-row"><span class="metric-label">Blocked Requests</span><span class="metric-value orange">2</span></div>
+          <div class="metric-row"><span class="metric-label">Model Confidence</span><span class="metric-value green">94.7%</span></div>
+          <div class="metric-row"><span class="metric-label">Last Retrain</span><span class="metric-value" style="color:var(--text-muted)">2h 14m ago</span></div>
+        </div>
+        <div class="glass-card">
+          <div class="card-title" style="margin-bottom:12px"><div class="card-title-dot orange"></div>Link Utilisation</div>
+          <div class="progress-item"><div class="progress-header"><span class="progress-label">Core-L1</span><span class="progress-value">91%</span></div><div class="progress-bar"><div class="progress-fill red" style="width:91%"></div></div></div>
+          <div class="progress-item"><div class="progress-header"><span class="progress-label">Core-L2</span><span class="progress-value">74%</span></div><div class="progress-bar"><div class="progress-fill orange" style="width:74%"></div></div></div>
+          <div class="progress-item"><div class="progress-header"><span class="progress-label">Edge-E1</span><span class="progress-value">55%</span></div><div class="progress-bar"><div class="progress-fill blue" style="width:55%"></div></div></div>
+          <div class="progress-item"><div class="progress-header"><span class="progress-label">Edge-E2</span><span class="progress-value">38%</span></div><div class="progress-bar"><div class="progress-fill green" style="width:38%"></div></div></div>
+          <div class="progress-item"><div class="progress-header"><span class="progress-label">Backup-B1</span><span class="progress-value">12%</span></div><div class="progress-bar"><div class="progress-fill green" style="width:12%"></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ SCREEN 2: TOPOLOGY ══════════ -->
+    <section class="screen" id="screen-topology">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Network Topology View</div>
+          <div class="page-subtitle">Interactive graph · AI-selected routes highlighted · Drag nodes to explore</div>
+        </div>
+        <div class="page-actions">
+          <div class="legend">
+            <div class="legend-item"><div class="legend-line" style="background:var(--neon-green)"></div>Low Load</div>
+            <div class="legend-item"><div class="legend-line" style="background:var(--neon-yellow)"></div>Medium</div>
+            <div class="legend-item"><div class="legend-line" style="background:var(--neon-red)"></div>High Load</div>
+            <div class="legend-item"><div class="legend-line" style="background:var(--neon-blue);box-shadow:0 0 6px var(--neon-blue)"></div>AI Route</div>
+          </div>
+        </div>
+      </div>
+      <div class="topology-wrapper">
+        <div class="topology-panel" id="topo-panel"></div>
+        <div class="topo-side">
+          <div class="glass-card"><div class="card-header"><div class="card-title"><div class="card-title-dot"></div>Selected Link Metrics</div></div>
+            <div class="metric-row"><span class="metric-label">Link ID</span><span class="metric-value blue" id="sel-link">R1 → R3</span></div>
+            <div class="metric-row"><span class="metric-label">Latency</span><span class="metric-value green" id="sel-lat">12.4 ms</span></div>
+            <div class="metric-row"><span class="metric-label">Throughput</span><span class="metric-value blue" id="sel-tp">8.2 Gbps</span></div>
+            <div class="metric-row"><span class="metric-label">Packet Loss</span><span class="metric-value orange" id="sel-pl">0.02%</span></div>
+            <div class="metric-row"><span class="metric-label">Load</span><span class="metric-value green" id="sel-load">34%</span></div>
+            <div class="metric-row"><span class="metric-label">AI Route</span><span class="metric-value green">Active ✓</span></div>
+          </div>
+          <div class="glass-card"><div class="card-header"><div class="card-title"><div class="card-title-dot purple"></div>Node Info</div></div>
+            <div class="metric-row"><span class="metric-label">Router R1</span><span class="pill success">Active</span></div>
+            <div class="metric-row"><span class="metric-label">Router R2</span><span class="pill success">Active</span></div>
+            <div class="metric-row"><span class="metric-label">Router R3</span><span class="pill success">Active</span></div>
+            <div class="metric-row"><span class="metric-label">Router R4</span><span class="pill warning">High Load</span></div>
+            <div class="metric-row"><span class="metric-label">Core C1</span><span class="pill success">Active</span></div>
+            <div class="metric-row"><span class="metric-label">Server S1</span><span class="pill info">8 Gbps</span></div>
+          </div>
+          <div class="glass-card"><div class="card-header"><div class="card-title"><div class="card-title-dot green"></div>Per-Link Throughput</div></div>
+            <div class="progress-item"><div class="progress-header"><span class="progress-label">R1→R3</span><span class="progress-value">34%</span></div><div class="progress-bar"><div class="progress-fill green" style="width:34%"></div></div></div>
+            <div class="progress-item"><div class="progress-header"><span class="progress-label">R2→R4</span><span class="progress-value">88%</span></div><div class="progress-bar"><div class="progress-fill red" style="width:88%"></div></div></div>
+            <div class="progress-item"><div class="progress-header"><span class="progress-label">C1→S1</span><span class="progress-value">61%</span></div><div class="progress-bar"><div class="progress-fill blue" style="width:61%"></div></div></div>
+            <div class="progress-item"><div class="progress-header"><span class="progress-label">R3→C1</span><span class="progress-value">45%</span></div><div class="progress-bar"><div class="progress-fill green" style="width:45%"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ SCREEN 3: AI ROUTING ══════════ -->
+    <section class="screen" id="screen-ai-routing">
+      <div class="page-header">
+        <div>
+          <div class="page-title">AI Routing Decision Panel</div>
+          <div class="page-subtitle">Deep Q-Network · Path selection · Fairness-aware optimization</div>
+        </div>
+        <div class="page-actions">
+          <span class="pill purple">RL Model v3.2</span>
+          <button class="btn btn-primary">Force Re-route</button>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <!-- AI Path -->
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot"></div>AI-Selected Path</div><span class="pill success">Optimal</span></div>
+          <div class="path-viz">
+            <div class="path-node"><div class="path-node-circle" style="border-color:var(--neon-blue);background:rgba(0,212,255,0.1);color:var(--neon-blue)">SRC</div><div class="path-node-label">Client A</div></div>
+            <div class="path-arrow">→</div>
+            <div class="path-node"><div class="path-node-circle" style="border-color:var(--neon-green);background:rgba(0,255,136,0.1);color:var(--neon-green)">R1</div><div class="path-node-label">Router 1</div></div>
+            <div class="path-arrow">→</div>
+            <div class="path-node"><div class="path-node-circle" style="border-color:var(--neon-green);background:rgba(0,255,136,0.1);color:var(--neon-green)">R3</div><div class="path-node-label">Router 3</div></div>
+            <div class="path-arrow">→</div>
+            <div class="path-node"><div class="path-node-circle" style="border-color:var(--neon-purple);background:rgba(168,85,247,0.1);color:var(--neon-purple)">C1</div><div class="path-node-label">Core 1</div></div>
+            <div class="path-arrow">→</div>
+            <div class="path-node"><div class="path-node-circle" style="border-color:var(--neon-blue);background:rgba(0,212,255,0.1);color:var(--neon-blue)">DST</div><div class="path-node-label">Server 1</div></div>
+          </div>
+          <div class="grid-3" style="gap:10px">
+            <div style="text-align:center;padding:10px;background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.2);border-radius:8px"><div style="font-size:1.4rem;font-weight:700;color:var(--neon-green);font-family:'JetBrains Mono',monospace">12.4ms</div><div style="font-size:0.68rem;color:var(--text-muted)">Latency</div></div>
+            <div style="text-align:center;padding:10px;background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.2);border-radius:8px"><div style="font-size:1.4rem;font-weight:700;color:var(--neon-blue);font-family:'JetBrains Mono',monospace">18%</div><div style="font-size:0.68rem;color:var(--text-muted)">Congestion</div></div>
+            <div style="text-align:center;padding:10px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.2);border-radius:8px"><div style="font-size:1.4rem;font-weight:700;color:var(--neon-purple);font-family:'JetBrains Mono',monospace">+0.031</div><div style="font-size:0.68rem;color:var(--text-muted)">Fairness Δ</div></div>
+          </div>
+        </div>
+        <!-- Shortest Path -->
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot orange"></div>Shortest Path (Dijkstra)</div><span class="pill warning">Suboptimal</span></div>
+          <div class="path-viz">
+            <div class="path-node"><div class="path-node-circle" style="border-color:var(--text-muted);background:rgba(255,255,255,0.04);color:var(--text-secondary)">SRC</div><div class="path-node-label">Client A</div></div>
+            <div class="path-arrow">→</div>
+            <div class="path-node"><div class="path-node-circle" style="border-color:var(--neon-orange);background:rgba(255,107,53,0.1);color:var(--neon-orange)">R2</div><div class="path-node-label">Router 2</div></div>
+            <div class="path-arrow">→</div>
+            <div class="path-node"><div class="path-node-circle" style="border-color:var(--neon-red);background:rgba(255,45,85,0.1);color:var(--neon-red)">R4</div><div class="path-node-label">Router 4 ⚠</div></div>
+            <div class="path-arrow">→</div>
+            <div class="path-node"><div class="path-node-circle" style="border-color:var(--text-muted);background:rgba(255,255,255,0.04);color:var(--text-secondary)">DST</div><div class="path-node-label">Server 1</div></div>
+          </div>
+          <div class="grid-3" style="gap:10px">
+            <div style="text-align:center;padding:10px;background:rgba(255,45,85,0.06);border:1px solid rgba(255,45,85,0.2);border-radius:8px"><div style="font-size:1.4rem;font-weight:700;color:var(--neon-red);font-family:'JetBrains Mono',monospace">31.7ms</div><div style="font-size:0.68rem;color:var(--text-muted)">Latency</div></div>
+            <div style="text-align:center;padding:10px;background:rgba(255,107,53,0.06);border:1px solid rgba(255,107,53,0.2);border-radius:8px"><div style="font-size:1.4rem;font-weight:700;color:var(--neon-orange);font-family:'JetBrains Mono',monospace">88%</div><div style="font-size:0.68rem;color:var(--text-muted)">Congestion</div></div>
+            <div style="text-align:center;padding:10px;background:rgba(255,214,10,0.06);border:1px solid rgba(255,214,10,0.2);border-radius:8px"><div style="font-size:1.4rem;font-weight:700;color:var(--neon-yellow);font-family:'JetBrains Mono',monospace">-0.047</div><div style="font-size:0.68rem;color:var(--text-muted)">Fairness Δ</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-6-4">
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot"></div>Routing Comparison Chart</div></div>
+          <div class="chart-container" style="height:230px"><canvas id="chart-routing-compare"></canvas></div>
+        </div>
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot purple"></div>AI Decision Reasoning</div><span class="pill purple">XAI</span></div>
+          <div class="reasoning-panel">
+            <div class="reasoning-line"><span class="reasoning-step">01</span><span>Evaluated <span class="reasoning-highlight-blue">14 candidate paths</span></span></div>
+            <div class="reasoning-line"><span class="reasoning-step">02</span><span>R4 load: <span class="reasoning-highlight-orange">88%</span> → excluded (threshold 80%)</span></div>
+            <div class="reasoning-line"><span class="reasoning-step">03</span><span>Fairness reward Δ: <span class="reasoning-highlight-green">+0.031</span> via R1→R3</span></div>
+            <div class="reasoning-line"><span class="reasoning-step">04</span><span>Q-value: R1→R3→C1 = <span class="reasoning-highlight-blue">0.947</span></span></div>
+            <div class="reasoning-line"><span class="reasoning-step">05</span><span>Latency <span class="reasoning-highlight-green">reduced 60.9%</span> vs shortest</span></div>
+            <div class="reasoning-line"><span class="reasoning-step">06</span><span>Jain's Index maintained ≥ <span class="reasoning-highlight-blue">0.90</span></span></div>
+            <div class="reasoning-line"><span class="reasoning-step">07</span><span>Path <span class="reasoning-highlight-green">ACCEPTED</span> · Confidence 94.7%</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ SCREEN 4: FAIRNESS ══════════ -->
+    <section class="screen" id="screen-fairness">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Fairness Analytics Dashboard</div>
+          <div class="page-subtitle">Jain's Fairness Index · Bandwidth equity · Resource allocation</div>
+        </div>
+        <div class="page-actions">
+          <span class="pill success">JFI: 0.923</span>
+          <button class="btn btn-primary">Run Optimizer</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:220px 1fr;gap:16px;margin-bottom:16px">
+        <div class="glass-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+          <div class="card-title"><div class="card-title-dot green"></div>Jain's Fairness Index</div>
+          <canvas id="chart-fairness-gauge" width="160" height="120"></canvas>
+          <div class="gauge-value-display" id="fairness-gauge-val">0.923</div>
+          <div class="gauge-label">Current JFI</div>
+          <div class="pill success">Fair Network</div>
+        </div>
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot"></div>JFI Trend (Last 24h)</div><span class="live-badge green"><div class="live-dot"></div>Updating</span></div>
+          <div class="chart-container" style="height:170px"><canvas id="chart-jfi-trend"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot purple"></div>Bandwidth Per User</div><span class="pill info">12 users</span></div>
+          <div class="chart-container" style="height:200px"><canvas id="chart-bw-user"></canvas></div>
+        </div>
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot orange"></div>Before vs After Optimization</div></div>
+          <div class="chart-container" style="height:200px"><canvas id="chart-bw-compare"></canvas></div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header"><div class="card-title"><div class="card-title-dot red"></div>User Fairness Status</div><span class="text-xs text-muted">Red = unfair allocation detected</span></div>
+        <div class="fairness-node-grid" id="fairness-nodes"></div>
+      </div>
+    </section>
+
+    <!-- ══════════ SCREEN 5: BIG DATA ══════════ -->
+    <section class="screen" id="screen-bigdata">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Big Data Analytics</div>
+          <div class="page-subtitle">Apache Spark · Historical traffic · Streaming & batch processing</div>
+        </div>
+        <div class="page-actions">
+          <span class="pill info">Spark 3.5</span>
+          <span class="pill purple">HDFS Active</span>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot"></div>Historical Traffic Trends (7d)</div></div>
+          <div class="chart-container" style="height:200px"><canvas id="chart-historical"></canvas></div>
+        </div>
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot orange"></div>Peak Usage Analysis</div><span class="pill warning">Peak: 14:00–16:00</span></div>
+          <div class="chart-container" style="height:200px"><canvas id="chart-peak"></canvas></div>
+        </div>
+      </div>
+
+      <div class="glass-card mb-4">
+        <div class="card-header">
+          <div class="card-title"><div class="card-title-dot red"></div>Network Congestion Heatmap (24h × 7d)</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:0.65rem;color:var(--text-muted)">Low</span>
+            <div style="width:80px;height:8px;border-radius:4px;background:linear-gradient(90deg,#003366,#0066cc,#00d4ff,#ffaa00,#ff4444)"></div>
+            <span style="font-size:0.65rem;color:var(--text-muted)">High</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <div style="width:60px;display:flex;flex-direction:column;justify-content:space-around;padding:2px 0">
+            <div style="font-size:0.6rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;text-align:right;padding-right:6px" id="heatmap-labels"></div>
+          </div>
+          <div style="flex:1">
+            <div class="heatmap-grid" id="heatmap-grid"></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0 68px 0 68px;font-size:0.6rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace">
+          <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:59</span>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header">
+          <div class="card-title"><div class="card-title-dot purple"></div>Data Processing Pipeline</div>
+          <div style="display:flex;gap:8px"><span class="pill info">Batch</span><span class="pill purple">Streaming</span></div>
+        </div>
+        <div class="pipeline-container">
+          <div class="pipeline-stage">
+            <div class="pipeline-icon active" style="background:rgba(0,212,255,0.1);border-color:var(--neon-blue);color:var(--neon-blue)">📡</div>
+            <div class="pipeline-label">Ingestion</div>
+            <div class="pipeline-sublabel">Kafka · 42k evt/s</div>
+          </div>
+          <div class="pipeline-arrow">⟶</div>
+          <div class="pipeline-stage">
+            <div class="pipeline-icon active" style="background:rgba(168,85,247,0.1);border-color:var(--neon-purple);color:var(--neon-purple)">🗄️</div>
+            <div class="pipeline-label">Storage</div>
+            <div class="pipeline-sublabel">HDFS · 18.4 TB</div>
+          </div>
+          <div class="pipeline-arrow">⟶</div>
+          <div class="pipeline-stage">
+            <div class="pipeline-icon active" style="background:rgba(255,107,53,0.1);border-color:var(--neon-orange);color:var(--neon-orange)">⚡</div>
+            <div class="pipeline-label">Processing</div>
+            <div class="pipeline-sublabel">Spark · 16 nodes</div>
+          </div>
+          <div class="pipeline-arrow">⟶</div>
+          <div class="pipeline-stage">
+            <div class="pipeline-icon" style="background:rgba(0,255,136,0.1);border-color:var(--neon-green);color:var(--neon-green)">🔍</div>
+            <div class="pipeline-label">Analytics</div>
+            <div class="pipeline-sublabel">MLlib · Features</div>
+          </div>
+          <div class="pipeline-arrow">⟶</div>
+          <div class="pipeline-stage">
+            <div class="pipeline-icon" style="background:rgba(0,212,255,0.1);border-color:var(--neon-blue);color:var(--neon-blue)">🤖</div>
+            <div class="pipeline-label">AI Model</div>
+            <div class="pipeline-sublabel">DQN · Inference</div>
+          </div>
+          <div class="pipeline-arrow">⟶</div>
+          <div class="pipeline-stage">
+            <div class="pipeline-icon" style="background:rgba(168,85,247,0.1);border-color:var(--neon-purple);color:var(--neon-purple)">📊</div>
+            <div class="pipeline-label">Dashboard</div>
+            <div class="pipeline-sublabel">Real-time · WebSocket</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;padding:12px;background:rgba(0,0,0,0.2);border-radius:8px">
+          <div style="text-align:center"><div style="font-size:1.1rem;font-weight:700;color:var(--neon-blue);font-family:'JetBrains Mono',monospace">42,387</div><div style="font-size:0.65rem;color:var(--text-muted)">Events/sec (Kafka)</div></div>
+          <div style="text-align:center"><div style="font-size:1.1rem;font-weight:700;color:var(--neon-orange);font-family:'JetBrains Mono',monospace">2.3 min</div><div style="font-size:0.65rem;color:var(--text-muted)">Batch Interval</div></div>
+          <div style="text-align:center"><div style="font-size:1.1rem;font-weight:700;color:var(--neon-green);font-family:'JetBrains Mono',monospace">99.7%</div><div style="font-size:0.65rem;color:var(--text-muted)">Pipeline Uptime</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ SCREEN 6: ALERTS ══════════ -->
+    <section class="screen" id="screen-alerts">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Alerts &amp; Anomaly Detection</div>
+          <div class="page-subtitle">Real-time threat monitoring · ML-based anomaly scoring</div>
+        </div>
+        <div class="page-actions">
+          <span class="live-badge"><div class="live-dot"></div>Auto-Refresh 5s</span>
+          <button class="btn btn-glass">Acknowledge All</button>
+          <button class="btn btn-primary">Run Scan</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:240px 1fr;gap:16px;margin-bottom:16px">
+        <div class="glass-card" style="display:flex;flex-direction:column;align-items:center;gap:12px;justify-content:center">
+          <div class="card-title"><div class="card-title-dot red"></div>Anomaly Score</div>
+          <div class="anomaly-ring">
+            <div style="font-size:1.4rem;font-weight:700">0.78</div>
+            <div style="font-size:0.58rem">ELEVATED</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:0.7rem;color:var(--text-muted)">Isolation Forest</div>
+            <div style="font-size:0.65rem;color:var(--text-secondary);margin-top:2px">Score threshold: 0.65</div>
+          </div>
+          <div class="pill critical">3 Critical</div>
+          <div class="pill warning">4 Warnings</div>
+          <div class="pill success">Normal: 1,240</div>
+        </div>
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot"></div>Traffic Anomaly Timeline</div><span class="live-badge green"><div class="live-dot"></div>Live</span></div>
+          <div class="chart-container" style="height:160px"><canvas id="chart-anomaly-timeline"></canvas></div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header">
+          <div class="card-title"><div class="card-title-dot red"></div>Alert Feed</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-glass" style="font-size:0.68rem;padding:4px 10px">All</button>
+            <button class="btn btn-glass" style="font-size:0.68rem;padding:4px 10px;border-color:rgba(255,45,85,0.4);color:var(--neon-red)">Critical</button>
+            <button class="btn btn-glass" style="font-size:0.68rem;padding:4px 10px;border-color:rgba(255,214,10,0.4);color:var(--neon-yellow)">Warning</button>
+          </div>
+        </div>
+        <div class="alert-list" id="alert-list"></div>
+      </div>
+    </section>
+
+    <!-- ══════════ SCREEN 7: MODEL PERFORMANCE ══════════ -->
+    <section class="screen" id="screen-model-perf">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Model Performance Comparison</div>
+          <div class="page-subtitle">AI optimization vs baseline routing · GA, RL, Dijkstra benchmarks</div>
+        </div>
+        <div class="page-actions">
+          <span class="pill info">DQN v3.2</span>
+          <span class="pill purple">GA v2.1</span>
+          <button class="btn btn-primary">Run Benchmark</button>
+        </div>
+      </div>
+
+      <div class="kpi-cards mb-4">
+        <div class="glass-card kpi-card blue"><div class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="kpi-value blue">12.4ms</div><div class="kpi-label">DQN Avg Latency</div><div class="kpi-trend up">↓ -61% vs baseline</div></div>
+        <div class="glass-card kpi-card green"><div class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div class="kpi-value green">97.3%</div><div class="kpi-label">DQN Throughput</div><div class="kpi-trend up">↑ +34% vs baseline</div></div>
+        <div class="glass-card kpi-card purple"><div class="kpi-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><div class="kpi-value purple">0.923</div><div class="kpi-label">Fairness Score</div><div class="kpi-trend up">↑ +18% vs baseline</div></div>
+        <div class="glass-card kpi-card orange"><div class="kpi-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></div><div class="kpi-value orange">94.7%</div><div class="kpi-label">Model Confidence</div><div class="kpi-trend neutral">Stable ±0.3%</div></div>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot"></div>Performance Bar Chart</div></div>
+          <div class="chart-container" style="height:240px"><canvas id="chart-model-bar"></canvas></div>
+        </div>
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot purple"></div>Radar Comparison</div></div>
+          <div class="chart-container" style="height:240px"><canvas id="chart-model-radar"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot green"></div>Model Confidence Scores</div></div>
+          <div class="confidence-item"><div class="confidence-label">DQN v3.2</div><div class="confidence-bar-wrap"><div class="confidence-bar"><div class="confidence-fill" style="width:94.7%;background:linear-gradient(90deg,#0099cc,var(--neon-blue));box-shadow:0 0 8px rgba(0,212,255,0.4)"></div></div></div><div class="confidence-pct">94.7%</div></div>
+          <div class="confidence-item"><div class="confidence-label">GA v2.1</div><div class="confidence-bar-wrap"><div class="confidence-bar"><div class="confidence-fill" style="width:89.2%;background:linear-gradient(90deg,#7c3aed,var(--neon-purple));box-shadow:0 0 8px rgba(168,85,247,0.4)"></div></div></div><div class="confidence-pct">89.2%</div></div>
+          <div class="confidence-item"><div class="confidence-label">Dijkstra</div><div class="confidence-bar-wrap"><div class="confidence-bar"><div class="confidence-fill" style="width:100%;background:linear-gradient(90deg,#cc4400,var(--neon-orange));box-shadow:0 0 8px rgba(255,107,53,0.4)"></div></div></div><div class="confidence-pct">100%</div></div>
+          <div class="confidence-item"><div class="confidence-label">OSPF</div><div class="confidence-bar-wrap"><div class="confidence-bar"><div class="confidence-fill" style="width:100%;background:linear-gradient(90deg,#cc9900,var(--neon-yellow));box-shadow:0 0 8px rgba(255,214,10,0.4)"></div></div></div><div class="confidence-pct">100%</div></div>
+        </div>
+        <div class="glass-card">
+          <div class="card-header"><div class="card-title"><div class="card-title-dot orange"></div>Benchmark Summary</div></div>
+          <table class="data-table">
+            <thead><tr><th>Model</th><th>Latency (ms)</th><th>Throughput</th><th>Fairness</th></tr></thead>
+            <tbody>
+              <tr><td><span class="text-blue">DQN v3.2</span></td><td class="text-green">12.4</td><td class="text-green">97.3%</td><td class="text-green">0.923</td></tr>
+              <tr><td><span class="text-purple">GA v2.1</span></td><td class="text-blue">18.7</td><td class="text-blue">91.2%</td><td class="text-blue">0.891</td></tr>
+              <tr><td><span class="text-orange">Dijkstra</span></td><td class="text-orange">31.7</td><td class="text-yellow">72.1%</td><td class="text-orange">0.724</td></tr>
+              <tr><td><span class="text-yellow">OSPF</span></td><td class="text-red">38.2</td><td class="text-red">68.4%</td><td class="text-red">0.681</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- end main-content -->
+</div><!-- end app-shell -->
+
+<script src="app.js"></script>
+</body>
+</html>
